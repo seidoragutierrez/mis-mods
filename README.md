@@ -8,10 +8,10 @@ Marketplace propio de mods para Claude Code.
 
 ## Instalación en un PC
 
-Hace falta Claude Code. El instalador pone lo demás (Git Bash y jq en Windows;
-bash 4+ y jq en macOS/Linux), añade este marketplace, instala `barra-uso` para
-todos los proyectos y configura la status line en `~/.claude/settings.json`
-(guardando antes una copia).
+Hace falta Claude Code. El instalador pone Git Bash en Windows si falta, añade
+este marketplace, instala `barra-uso` para todos los proyectos y configura la
+status line en `~/.claude/settings.json` (guardando antes una copia).
+`statusline.sh` solo necesita bash: nada de jq.
 
 **Windows** (PowerShell):
 
@@ -47,7 +47,7 @@ y en `~/.claude/settings.json`:
 }
 ```
 
-`statusline.sh` necesita bash 4+ y jq.
+`statusline.sh` solo necesita bash (en Windows, Git Bash, que ya usa Claude Code).
 
 ## Actualizar
 
@@ -63,8 +63,8 @@ y `/reload-plugins`.
 ## Publicar una versión nueva
 
 1. Cambia el mod en `plugins/barra-uso/`.
-2. Sube `version` en `plugins/barra-uso/.claude-plugin/plugin.json` y en
-   `.claude-plugin/marketplace.json`.
+2. Sube `version` en `plugins/barra-uso/.claude-plugin/plugin.json` (es el
+   único sitio donde está).
 3. Comprueba: `claude plugin validate .`, `claude plugin validate plugins/barra-uso`
    y `claude plugin test plugins/barra-uso`.
 4. Haz commit y push.

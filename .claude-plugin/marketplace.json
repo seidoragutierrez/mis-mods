@@ -2,12 +2,13 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mis-mods",
   "description": "Mods propios para Claude Code",
-  "owner": { "name": "Ángel Gutiérrez" },
+  "owner": {
+    "name": "Ángel Gutiérrez"
+  },
   "plugins": [
     {
       "name": "barra-uso",
       "description": "Status line en una línea: modelo y esfuerzo, barras de contexto y de las ventanas de 5h y 7d con la marca del tiempo, y coste de la conversación",
-      "version": "1.4.0",
       "source": "./plugins/barra-uso",
       "category": "productivity"
     }

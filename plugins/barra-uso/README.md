@@ -31,9 +31,10 @@ Pruebas: `claude plugin test .` (normal, alertas, ancho, `/effort`, `/clear`,
 
 Modelo y esfuerzo salen del JSON de la status line (`.model.display_name` y
 `.effort.level`) en cada dibujado: el comando `statusLine`
-(`statusline.sh`, en esta carpeta, con bash y jq) los añade a su salida en una
+(`statusline.sh`, en esta carpeta, solo con bash) los añade a su salida en una
 secuencia OSC invisible (`ESC ] 7701 ; barra-uso ; {"m":…,"e":…} ESC \`).
-Sin ese comando el resto de la línea funciona y el modelo no se muestra. El mod
+Sin ese comando el resto de la línea funciona y el modelo no se muestra. Si el
+mod está desactivado, `statusline.sh` pinta una línea de reserva: `[Opus high]`. El mod
 sustituye la salida del comando. Los umbrales y colores están al principio de
 `hooks/register.ts`.
 

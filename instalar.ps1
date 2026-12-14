@@ -1,7 +1,7 @@
 ﻿# Instala (o actualiza) los mods de mis-mods en este PC. Windows.
 # Uso: doble clic en instalar.cmd, o en una línea, sin descargar nada:
 #   irm https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.ps1 | iex
-# Instala Git y jq si faltan, añade el marketplace mis-mods de GitHub, instala
+# Instala Git si falta, añade el marketplace mis-mods de GitHub, instala
 # barra-uso para todos los proyectos y pone la status line en settings.json.
 $ErrorActionPreference = 'Stop'
 # UTF-8 con jq y claude (Windows PowerShell 5.1 usa ASCII y rompería los acentos)
@@ -25,7 +25,7 @@ Paso 'Claude Code'
 if (-not (Tiene 'claude')) { Fallo 'No encuentro el comando claude. Instala Claude Code y vuelve a ejecutar esto.' }
 Bien (claude --version)
 
-# ── 2. Git (Git Bash) y jq: los usa statusline.sh ──────────────
+# ── 2. Git (Git Bash): lo usa statusline.sh ────────────────────
 function Instala($nombre, $id) {
   if (-not (Tiene 'winget')) { Fallo "Falta $nombre y no hay winget para instalarlo. Instálalo a mano: winget install $id" }
   Write-Host "  Instalando $nombre con winget..."
@@ -37,16 +37,14 @@ Paso 'Git Bash'
 $gitBash = @("$env:ProgramFiles\Git\bin\bash.exe", "$env:LOCALAPPDATA\Programs\Git\bin\bash.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $gitBash -and -not (Tiene 'git')) { Instala 'Git' 'Git.Git' } else { Bien 'instalado' }
 
-Paso 'jq'
+# jq no hace falta: si está, se usa para editar settings.json conservando su
+# formato; si no, lo edita PowerShell
 $jq = @(
   (Get-Command jq -ErrorAction SilentlyContinue).Source,
   "$HOME\scoop\apps\jq\current\jq.exe",
   "$env:LOCALAPPDATA\Microsoft\WinGet\Links\jq.exe"
 ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-if (-not $jq) {
-  Instala 'jq' 'jqlang.jq'
-  $jq = @("$env:LOCALAPPDATA\Microsoft\WinGet\Links\jq.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-} else { Bien $jq }
+if ($env:MIS_MODS_SIN_JQ) { $jq = $null } # para probar la edición con PowerShell
 
 # ── 3. Marketplace mis-mods y mod barra-uso ────────────────────
 Paso "Marketplace mis-mods ($Repo)"
