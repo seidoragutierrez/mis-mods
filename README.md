@@ -1,0 +1,70 @@
+# mis-mods
+
+Marketplace propio de mods para Claude Code.
+
+| Mod | Qué hace |
+| --- | --- |
+| [barra-uso](plugins/barra-uso) | Status line en una línea: modelo y esfuerzo, barras de contexto y de las ventanas de 5h y 7d con la marca del tiempo, y coste de la conversación |
+
+## Instalación en un PC
+
+Hace falta Claude Code. El instalador pone lo demás (Git Bash y jq en Windows;
+bash 4+ y jq en macOS/Linux), añade este marketplace, instala `barra-uso` para
+todos los proyectos y configura la status line en `~/.claude/settings.json`
+(guardando antes una copia).
+
+**Windows** (PowerShell):
+
+```
+irm https://raw.githubusercontent.com/SDRSANTANDER/mis-mods/main/instalar.ps1 | iex
+```
+
+**macOS / Linux / Git Bash:**
+
+```
+curl -fsSL https://raw.githubusercontent.com/SDRSANTANDER/mis-mods/main/instalar.sh | bash
+```
+
+Con el repositorio descargado, también vale doble clic en `instalar.cmd`
+(Windows) o `bash instalar.sh`. Se puede repetir: sirve para actualizar.
+
+Después, reinicia Claude Code o escribe `/reload-plugins`.
+
+### A mano
+
+```
+claude plugin marketplace add SDRSANTANDER/mis-mods
+claude plugin install barra-uso@mis-mods --scope user
+```
+
+y en `~/.claude/settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "bash ~/.claude/plugins/marketplaces/mis-mods/plugins/barra-uso/statusline.sh",
+  "padding": 0
+}
+```
+
+`statusline.sh` necesita bash 4+ y jq.
+
+## Actualizar
+
+Claude Code actualiza los marketplaces por su cuenta. Para forzarlo:
+
+```
+claude plugin marketplace update mis-mods
+claude plugin update barra-uso@mis-mods
+```
+
+y `/reload-plugins`.
+
+## Publicar una versión nueva
+
+1. Cambia el mod en `plugins/barra-uso/`.
+2. Sube `version` en `plugins/barra-uso/.claude-plugin/plugin.json` y en
+   `.claude-plugin/marketplace.json`.
+3. Comprueba: `claude plugin validate .`, `claude plugin validate plugins/barra-uso`
+   y `claude plugin test plugins/barra-uso`.
+4. Haz commit y push.
