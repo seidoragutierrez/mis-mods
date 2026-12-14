@@ -16,8 +16,10 @@ if [[ $antes =~ ^0+$ ]] || ! git cat-file -e "$antes^{commit}" 2>/dev/null; then
 fi
 
 # "version" de plugins/<mod>/.claude-plugin/plugin.json en un commit; vacío si no está
+# (con «|| true»: en un mod nuevo el commit de antes no tiene plugin.json, y con pipefail el
+# fallo de git show pararía el script)
 version() {
-  git show "$1:plugins/$2/.claude-plugin/plugin.json" 2>/dev/null |
+  { git show "$1:plugins/$2/.claude-plugin/plugin.json" 2>/dev/null || true; } |
     sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1
 }
 
