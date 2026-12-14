@@ -47,6 +47,9 @@ claude plugin marketplace update mis-mods >/dev/null 2>&1 || true
 if grep -qs '"barra-uso@barra-uso"' "$claude_dir/plugins/installed_plugins.json"; then
   claude plugin uninstall barra-uso@barra-uso && bien 'quitada la instalación anterior desde carpeta (barra-uso@barra-uso)'
 fi
+if grep -qs '"barra-uso":' "$claude_dir/plugins/known_marketplaces.json"; then
+  claude plugin marketplace remove barra-uso >/dev/null 2>&1 && bien 'quitado el marketplace anterior desde carpeta (barra-uso); la carpeta no se toca'
+fi
 
 paso 'Mod barra-uso (para todos los proyectos)'
 claude plugin install barra-uso@mis-mods --scope user || fallo 'No se pudo instalar el mod.'

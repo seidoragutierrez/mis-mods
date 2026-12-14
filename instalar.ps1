@@ -60,6 +60,11 @@ if ((Test-Path $instalados) -and (Select-String -Quiet -SimpleMatch '"barra-uso@
   claude plugin uninstall barra-uso@barra-uso | Out-Host
   Bien 'quitada la instalación anterior desde carpeta (barra-uso@barra-uso)'
 }
+$conocidosAntes = Join-Path $claude 'plugins\known_marketplaces.json'
+if ((Test-Path $conocidosAntes) -and (Select-String -Quiet -SimpleMatch '"barra-uso":' $conocidosAntes)) {
+  claude plugin marketplace remove barra-uso | Out-Null
+  if ($LASTEXITCODE -eq 0) { Bien 'quitado el marketplace anterior desde carpeta (barra-uso); la carpeta no se toca' }
+}
 
 Paso 'Mod barra-uso (para todos los proyectos)'
 claude plugin install barra-uso@mis-mods --scope user | Out-Host
