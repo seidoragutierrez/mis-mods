@@ -13,20 +13,14 @@ este marketplace, instala `barra-uso` para todos los proyectos y configura la
 status line en `~/.claude/settings.json` (guardando antes una copia).
 `statusline.sh` solo necesita bash: nada de jq.
 
-**Windows** (PowerShell):
+En Windows, abre PowerShell y pega:
 
 ```
 irm https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.ps1 | iex
 ```
 
-**macOS / Linux / Git Bash:**
-
-```
-curl -fsSL https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.sh | bash
-```
-
-Con el repositorio descargado, también vale doble clic en `instalar.cmd`
-(Windows) o `bash instalar.sh`. Se puede repetir: sirve para actualizar.
+Se puede repetir: sirve para actualizar. En macOS o Linux, sigue los pasos «A
+mano» de abajo.
 
 Después, reinicia Claude Code o escribe `/reload-plugins`.
 

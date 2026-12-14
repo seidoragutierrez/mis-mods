@@ -46,6 +46,6 @@ sustituye la salida del comando. Los umbrales y colores están al principio de
 
 Eso instala el mod; la status line necesita además el comando `statusline.sh`
 en `settings.json`. El [README del marketplace](../../README.md) tiene un
-instalador de una línea que lo hace todo (Windows, macOS y Linux).
+instalador de una línea para Windows que lo hace todo.
 
 El coste que muestra es una estimación de Claude Code, no la factura.
