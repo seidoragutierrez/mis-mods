@@ -57,6 +57,41 @@ Quita el mod y el marketplace y devuelve la status line que tenías antes de
 instalarlo (o la quita, si no había ninguna). Si la cambiaste después, no la
 toca. Guarda antes una copia de `settings.json`.
 
+### A mano
+
+1. Desinstala el mod y quita el marketplace:
+
+   ```
+   claude plugin uninstall barra-uso@mis-mods
+   claude plugin marketplace remove mis-mods
+   ```
+
+2. Abre `~/.claude/settings.json` (en Windows,
+   `%USERPROFILE%\.claude\settings.json`) y borra el bloque
+   `"statusLine": { … }`. Si antes tenías otra status line, cópiala de
+   `settings.json.antes-mis-mods-<fecha>`, en la misma carpeta: es la copia que
+   guardó el instalador. Sin este paso, la status line queda apuntando a un
+   script que ya no existe y se ve vacía.
+3. Reinicia Claude Code o escribe `/reload-plugins`.
+
+### Quitar solo una versión antigua
+
+Tras actualizar, la carpeta de la versión anterior puede quedarse en la caché.
+Mira cuál está en uso con `claude plugin list` (línea `Version:` debajo de
+`barra-uso@mis-mods`) y borra las demás, nunca esa. En PowerShell:
+
+```
+ls "$HOME\.claude\plugins\cache\mis-mods\barra-uso"
+Remove-Item -Recurse "$HOME\.claude\plugins\cache\mis-mods\barra-uso\1.4.1"
+```
+
+### Instalaciones de antes de la 1.4.0
+
+Las versiones hasta la 1.3.x se instalaban desde una carpeta local
+(`barra-uso@barra-uso`) y nunca se actualizan solas. Ejecuta el instalador una
+vez: quita la instalación antigua y deja la última desde GitHub. Después puedes
+borrar la carpeta `~/.claude/mods/barra-uso`.
+
 ## Actualizar
 
 Claude Code no actualiza solo los marketplaces de terceros salvo que se le
