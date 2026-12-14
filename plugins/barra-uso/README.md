@@ -40,7 +40,7 @@ sustituye la salida del comando. Los umbrales y colores están al principio de
 ## Instalación
 
 ```
-/plugin install barra-uso --marketplace SDRSANTANDER/mis-mods
+/plugin install barra-uso --marketplace seidoragutierrez/mis-mods
 ```
 
 Eso instala el mod; la status line necesita además el comando `statusline.sh`

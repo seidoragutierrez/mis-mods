@@ -1,6 +1,6 @@
 ﻿# Instala (o actualiza) los mods de mis-mods en este PC. Windows.
 # Uso: doble clic en instalar.cmd, o en una línea, sin descargar nada:
-#   irm https://raw.githubusercontent.com/SDRSANTANDER/mis-mods/main/instalar.ps1 | iex
+#   irm https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.ps1 | iex
 # Instala Git y jq si faltan, añade el marketplace mis-mods de GitHub, instala
 # barra-uso para todos los proyectos y pone la status line en settings.json.
 $ErrorActionPreference = 'Stop'
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $OutputEncoding = New-Object Text.UTF8Encoding $false
 
 # Repositorio del marketplace (usuario/repo de GitHub, una URL o una carpeta)
-$Repo = if ($env:MIS_MODS_REPO) { $env:MIS_MODS_REPO } else { 'SDRSANTANDER/mis-mods' }
+$Repo = if ($env:MIS_MODS_REPO) { $env:MIS_MODS_REPO } else { 'seidoragutierrez/mis-mods' }
 
 function Paso($texto) { Write-Host "`n» $texto" -ForegroundColor Cyan }
 function Bien($texto) { Write-Host "  ✔ $texto" -ForegroundColor Green }

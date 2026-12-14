@@ -16,13 +16,13 @@ todos los proyectos y configura la status line en `~/.claude/settings.json`
 **Windows** (PowerShell):
 
 ```
-irm https://raw.githubusercontent.com/SDRSANTANDER/mis-mods/main/instalar.ps1 | iex
+irm https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.ps1 | iex
 ```
 
 **macOS / Linux / Git Bash:**
 
 ```
-curl -fsSL https://raw.githubusercontent.com/SDRSANTANDER/mis-mods/main/instalar.sh | bash
+curl -fsSL https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.sh | bash
 ```
 
 Con el repositorio descargado, también vale doble clic en `instalar.cmd`
@@ -33,7 +33,7 @@ Después, reinicia Claude Code o escribe `/reload-plugins`.
 ### A mano
 
 ```
-claude plugin marketplace add SDRSANTANDER/mis-mods
+claude plugin marketplace add seidoragutierrez/mis-mods
 claude plugin install barra-uso@mis-mods --scope user
 ```
 

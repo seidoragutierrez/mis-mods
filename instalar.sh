@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Instala (o actualiza) los mods de mis-mods. macOS y Linux (y Git Bash).
 # Uso, en una línea, sin descargar nada:
-#   curl -fsSL https://raw.githubusercontent.com/SDRSANTANDER/mis-mods/main/instalar.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.sh | bash
 # Instala bash 4+ y jq si faltan, añade el marketplace mis-mods de GitHub,
 # instala barra-uso para todos los proyectos y pone la status line en settings.json.
 set -euo pipefail
 
-REPO=${MIS_MODS_REPO:-SDRSANTANDER/mis-mods} # usuario/repo de GitHub, una URL o una carpeta
+REPO=${MIS_MODS_REPO:-seidoragutierrez/mis-mods} # usuario/repo de GitHub, una URL o una carpeta
 
 paso() { printf '\n\033[36m» %s\033[0m\n' "$1"; }
 bien() { printf '  \033[32m✔ %s\033[0m\n' "$1"; }
