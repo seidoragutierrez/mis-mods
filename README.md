@@ -124,4 +124,6 @@ y `/reload-plugins`.
 3. Comprueba: `claude plugin validate .`, `claude plugin validate plugins/barra-uso`
    y `claude plugin test plugins/barra-uso`.
 4. Haz commit y push. GitHub repite esas comprobaciones en cada push
-   (`.github/workflows/comprobar.yml`) y marca en rojo si algo falla.
+   (`.github/workflows/comprobar.yml`) y marca en rojo si algo falla. También
+   si cambia algo del mod (salvo tests y `.md`) y la versión no sube: sin
+   versión nueva, el cambio no llega a los PC que ya lo tienen.

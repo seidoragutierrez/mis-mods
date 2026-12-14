@@ -12,6 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # el historial, para comparar versiones
+
+      - name: Versión subida si el mod cambia
+        env:
+          ANTES: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: bash .github/comprobar-version.sh "${ANTES:-}" HEAD
 
       - name: Instalar Claude Code
         run: |
