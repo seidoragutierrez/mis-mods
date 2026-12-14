@@ -57,7 +57,7 @@ Quita el mod y el marketplace y devuelve la status line que tenías antes de
 instalarlo (o la quita, si no había ninguna). Si la cambiaste después, no la
 toca. Guarda antes una copia de `settings.json`.
 
-### A mano
+### Desinstalar a mano
 
 1. Desinstala el mod y quita el marketplace:
 
