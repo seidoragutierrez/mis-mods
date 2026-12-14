@@ -1,0 +1,19 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- sin-depuracion
+- errores-genericos
+- sin-listado-de-carpetas
+- cookies-httponly
+- cookies-secure
+- cookies-samesite
+- sin-version-aspnet
+- sin-x-powered-by
+- sin-cabecera-server
+- cabecera-nosniff
+- cabecera-csp
+- cabecera-marcos
+- cabecera-referrer
+- cabecera-hsts
+- sin-trace
+- filtrado-de-extensiones
+- limite-de-peticion

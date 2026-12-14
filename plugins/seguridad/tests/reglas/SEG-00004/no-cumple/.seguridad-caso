@@ -1,0 +1,9 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- secretos-en-configuracion ~ SmtpPassword
+- secretos-en-configuracion ~ Principal
+- secretos-en-configuracion ~ passBD
+- ficheros-de-claves-en-git ~ certificado\.pfx
+- credenciales-en-codigo ~ Conexion\.vb
+- secretos-en-la-web ~ Empresas\.xml
+- secretos-en-la-web ~ Claves\.config

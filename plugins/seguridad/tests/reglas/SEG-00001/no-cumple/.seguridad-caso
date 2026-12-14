@@ -1,0 +1,9 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- subidas ~ no comprueba la sesión
+- subidas ~ extensión
+- subidas ~ nombre que manda el navegador
+- subidas ~ dentro de la web
+- subidas ~ tamaño
+- subidas ~ La carpeta de subidas
+- subidas ~ sin un web.config

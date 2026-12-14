@@ -1,0 +1,8 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- rutas-de-datos ~ RutaInformes
+- rutas-de-datos ~ RutaDescargas
+- rutas-de-datos ~ log se escribe
+- datos-servidos ~ Log\.txt
+- datos-servidos ~ clientes\.xml
+- escritura-en-la-web ~ Registro\.vb

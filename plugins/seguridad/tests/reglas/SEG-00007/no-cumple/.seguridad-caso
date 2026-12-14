@@ -1,0 +1,7 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- sql-concatenado ~ Consultas\.vb:4 .*entre comillas.*sUsuario
+- sql-concatenado ~ Consultas\.vb:5 .*Comillas\(sNombre\)
+- sql-concatenado ~ Pedidos\.cs:3 .*tras un operador.*: id
+- sql-concatenado ~ Pedidos\.cs:4 .*interpolado.*nombre
+- sql-concatenado ~ Pedidos\.cs:5 .*String\.Format.*id

@@ -1,0 +1,4 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- ejecutables-en-datos ~ subido\.aspx
+- ejecutables-en-datos ~ UploadFiles/web\.config

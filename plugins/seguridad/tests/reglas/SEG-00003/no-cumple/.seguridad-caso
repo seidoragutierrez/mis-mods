@@ -1,0 +1,6 @@
+# Caso de prueba del mod seguridad: inventado, no es un proyecto real.
+# Hallazgos esperados (comprobación ~ expresión sobre «fichero:línea mensaje»):
+- paginas-de-prueba ~ TestServicio
+- copias-de-codigo ~ \.bak
+- huerfanos ~ Antiguo\.ashx
+- compilado-sin-pagina ~ Consola\.aspx

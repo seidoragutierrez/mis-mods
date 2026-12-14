@@ -7,6 +7,7 @@ Marketplace propio de mods para Claude Code.
 | Mod | Qué hace |
 | --- | --- |
 | [barra-uso](plugins/barra-uso) | Status line en una línea: modelo y esfuerzo, barras de contexto y de las ventanas de 5h y 7d con la marca del tiempo, y coste de la conversación |
+| [seguridad](plugins/seguridad) | Analiza la seguridad del código contra reglas ampliables con `/seg-codigo`, sin gastar tokens; registro, «por resolver» e informes por proyecto |
 
 ## Instalación en un PC
 
@@ -44,6 +45,14 @@ y en `~/.claude/settings.json`:
 ```
 
 `statusline.sh` solo necesita bash (en Windows, Git Bash, que ya usa Claude Code).
+
+El mod `seguridad` no lo pone el instalador. Para añadirlo:
+
+```
+claude plugin install seguridad@mis-mods --scope user
+```
+
+Necesita PowerShell (en Windows viene con el sistema; en macOS y Linux, `pwsh`).
 
 ## Desinstalar
 
@@ -118,15 +127,18 @@ y `/reload-plugins`.
 
 ## Publicar una versión nueva
 
-1. Cambia el mod en `plugins/barra-uso/`.
-2. Sube `version` en `plugins/barra-uso/.claude-plugin/plugin.json` (es el
+1. Cambia el mod en `plugins/<mod>/`.
+2. Sube `version` en `plugins/<mod>/.claude-plugin/plugin.json` (es el
    único sitio donde está).
-3. Comprueba: `claude plugin validate .`, `claude plugin validate plugins/barra-uso`
-   y `claude plugin test plugins/barra-uso`.
+3. Comprueba: `claude plugin validate .`, `claude plugin validate plugins/<mod>`
+   y `claude plugin test plugins/<mod>`. En `seguridad`, también
+   `pwsh -NoProfile -File plugins/seguridad/tests/motor.tests.ps1`.
 4. Haz commit y push. GitHub repite esas comprobaciones en cada push
    (`.github/workflows/comprobar.yml`) y marca en rojo si algo falla. También
-   si cambia algo del mod (salvo tests y `.md`) y la versión no sube: sin
-   versión nueva, el cambio no llega a los PC que ya lo tienen.
+   si cambia algo del mod (salvo sus tests y los `.md` de su carpeta raíz, como
+   el README) y la versión no sube: sin versión nueva, el cambio no llega a los
+   PC que ya lo tienen. Las reglas de `seguridad` son `.md` en subcarpetas y sí
+   cuentan.
 
 ## Licencia
 

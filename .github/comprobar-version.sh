@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Falla si un mod cambia entre dos commits sin subir "version" en su plugin.json:
 # sin versión nueva, Claude Code no lleva el cambio a los PC que ya lo tienen.
-# No cuentan los tests ni los .md, que no cambian lo que hace el mod.
+# No cuentan los tests ni los .md de la carpeta raíz del mod (README), que no cambian
+# lo que hace; los .md de las subcarpetas (las reglas de seguridad) sí cuentan.
 #
 # Uso: comprobar-version.sh <commit de antes> [<commit de después>, HEAD]
 set -euo pipefail
@@ -25,7 +26,7 @@ mayor() { [[ $1 != "$2" && $(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1) ==
 
 fallos=0
 mods=$(git diff --name-only "$antes" "$despues" -- plugins/ |
-  grep -v -E '^plugins/[^/]+/(tests/|.*\.md$)' | cut -d/ -f2 | sort -u || true)
+  grep -v -E '^plugins/[^/]+/(tests/|[^/]+\.md$)' | cut -d/ -f2 | sort -u || true)
 
 for mod in $mods; do
   va=$(version "$antes" "$mod"); vd=$(version "$despues" "$mod")

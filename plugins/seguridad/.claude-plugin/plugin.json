@@ -1,0 +1,9 @@
+{
+  "name": "seguridad",
+  "version": "0.1.0",
+  "description": "Analiza la seguridad del código contra reglas ampliables (/seg-codigo); el análisis no gasta tokens. Servidores (/seg-servidor) y mantenimiento de reglas (/seg-reglas), en construcción",
+  "author": {
+    "name": "Ángel Gutiérrez"
+  },
+  "license": "MIT"
+}

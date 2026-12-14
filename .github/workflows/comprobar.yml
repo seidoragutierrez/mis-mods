@@ -25,14 +25,21 @@ jobs:
           curl -fsSL https://claude.ai/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Validar el marketplace y el mod
+      - name: Validar el marketplace y los mods
         run: |
           claude --version
           claude plugin validate .
           claude plugin validate plugins/barra-uso
+          claude plugin validate plugins/seguridad
 
-      - name: Tests del mod
-        run: claude plugin test plugins/barra-uso
+      - name: Tests de los mods
+        run: |
+          claude plugin test plugins/barra-uso
+          claude plugin test plugins/seguridad
+
+      - name: Motor de seguridad (reglas en los dos sentidos, registro e informes)
+        shell: pwsh
+        run: ./plugins/seguridad/tests/motor.tests.ps1
 
       - name: statusline.sh da el modelo y el esfuerzo
         run: |
@@ -43,11 +50,11 @@ jobs:
             exit 1
           fi
 
-      - name: Sintaxis de los instaladores
+      - name: Sintaxis de los instaladores y del motor de seguridad
         shell: pwsh
         run: |
           $mal = $false
-          foreach ($f in Get-ChildItem *.ps1) {
+          foreach ($f in @(Get-ChildItem *.ps1) + @(Get-ChildItem plugins/seguridad -Recurse -Filter *.ps1)) {
             $e = $null
             [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e) | Out-Null
             if ($e) { Write-Host "$($f.Name):"; $e | ForEach-Object { Write-Host "  $_" }; $mal = $true }
