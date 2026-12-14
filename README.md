@@ -127,3 +127,8 @@ y `/reload-plugins`.
    (`.github/workflows/comprobar.yml`) y marca en rojo si algo falla. También
    si cambia algo del mod (salvo tests y `.md`) y la versión no sube: sin
    versión nueva, el cambio no llega a los PC que ya lo tienen.
+
+## Licencia
+
+MIT: puedes usarlo, copiarlo y modificarlo libremente, manteniendo el aviso de
+`LICENSE`.

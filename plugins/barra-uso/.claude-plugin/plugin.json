@@ -1,8 +1,9 @@
 {
   "name": "barra-uso",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Status line en una línea: modelo y esfuerzo, barras de contexto y de las ventanas de 5h y 7d con la marca del tiempo, y coste de la conversación",
   "author": {
     "name": "Ángel Gutiérrez"
-  }
+  },
+  "license": "MIT"
 }
