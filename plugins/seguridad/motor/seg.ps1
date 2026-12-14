@@ -145,17 +145,27 @@ function Accion-Estado {
     if ($reg.Count -eq 0) { return [ordered]@{ ok = $true; accion = 'estado'; texto = "Aún no hay ningún análisis de $($P.Nombre). Usa /seg-codigo para hacer el primero." } }
     $ult = Ultimas-PorRegla $reg
     $analisis = @($reg | Where-Object { $_.Regla -eq '*' }) | Select-Object -Last 1
-    $c = [ordered]@{ 'NC' = 0; 'P' = 0; '?' = 0; 'C' = 0; 'N/A' = 0 }
-    foreach ($k in $ult.Keys) { $a = $ult[$k].Ahora; if ($c.Contains($a)) { $c[$a]++ } }
+    # Lo mismo que enseña el análisis: un «cumple» de una regla sin verificar sale como «sin verificar»
+    $carga = Cargar-Reglas $script:CarpetaMod (Join-Path $P.Raiz '.seguridad/reglas') $script:VersionMotor
+    $c = [ordered]@{ 'NC' = 0; 'P' = 0; '?' = 0; 'SV' = 0; 'C' = 0; 'N/A' = 0 }
+    foreach ($k in $ult.Keys) {
+        $a = $ult[$k].Ahora
+        if ($a -eq 'C' -and $carga.Reglas.Contains($k)) {
+            $r = $carga.Reglas[$k]
+            $a = Estado-Mostrado @{ Regla = $r; Efectivo = 'C'; Pilas = (Pilas-Aplicables $P $r.Aplica) }
+        }
+        if ($c.Contains($a)) { $c[$a]++ }
+    }
+    $fecha = if ($null -ne $analisis) { $analisis.Fecha } else { '?' }
     $sb = New-Object System.Text.StringBuilder
-    [void]$sb.AppendLine("Seguridad del código · $($P.Nombre) · último análisis: $($analisis.Fecha)")
-    [void]$sb.AppendLine(((@('NC', 'P', '?', 'C', 'N/A') | Where-Object { $c[$_] -gt 0 } | ForEach-Object { "$($script:Simbolos[$_]) $($c[$_]) $($script:Nombres[$_])" }) -join ' · '))
+    [void]$sb.AppendLine("Seguridad del código · $($P.Nombre) · último análisis: $fecha")
+    [void]$sb.AppendLine((Linea-Recuento $c))
     foreach ($k in ($ult.Keys | Sort-Object)) {
         $u = $ult[$k]
         if ($u.Ahora -notin @('NC', 'P', '?')) { continue }
         [void]$sb.AppendLine("$($script:Simbolos[$u.Ahora]) $k desde $($u.Fecha): $($u.Detalle)")
     }
-    [void]$sb.AppendLine("Los «cumple» de reglas sin verificar se ven en por-resolver.md. Para analizar de nuevo: /seg-codigo")
+    [void]$sb.AppendLine('Para analizar de nuevo: /seg-codigo · detalle en .seguridad/por-resolver.md')
     return [ordered]@{ ok = $true; accion = 'estado'; texto = $sb.ToString().TrimEnd() }
 }
 
