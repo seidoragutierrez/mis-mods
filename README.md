@@ -85,12 +85,21 @@ ls "$HOME\.claude\plugins\cache\mis-mods\barra-uso"
 Remove-Item -Recurse "$HOME\.claude\plugins\cache\mis-mods\barra-uso\1.4.1"
 ```
 
-### Instalaciones de antes de la 1.4.0
+### Si tienes una versión vieja
 
-Las versiones hasta la 1.3.x se instalaban desde una carpeta local
-(`barra-uso@barra-uso`) y nunca se actualizan solas. Ejecuta el instalador una
-vez: quita la instalación antigua y deja la última desde GitHub. Después puedes
-borrar la carpeta `~/.claude/mods/barra-uso`.
+Las versiones anteriores a la 1.4.2 no se actualizan solas: las 1.3.x y
+anteriores se instalaban desde una carpeta local (`barra-uso@barra-uso`), y las
+1.4.0 y 1.4.1 se instalaban sin actualización automática. Basta con ejecutar
+una vez el instalador, sea cual sea la versión. En PowerShell:
+
+```
+irm https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/instalar.ps1 | iex
+```
+
+y reinicia Claude Code. Quita la instalación antigua si la hay, deja la última
+versión y activa la actualización automática: a partir de ahí las versiones
+nuevas llegan solas. Si venías de una 1.3.x, después puedes borrar la carpeta
+`~/.claude/mods/barra-uso`.
 
 ## Actualizar
 
