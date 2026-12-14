@@ -130,8 +130,43 @@ export type Vista = {
   /** effort.level del JSON */
   esfuerzo?: string
   datos?: Datos
+  /** Límites 5h y 7d unidos con los de las otras sesiones; si no, los de `datos` */
+  limites?: SessionRateLimit[]
   /** Coste acumulado al empezar esta conversación (se resta del total) */
   costeBase: number
+}
+
+// ── Límites compartidos entre sesiones ─────────────────────────
+// Cada sesión solo conoce los límites de sus propias respuestas: con varias
+// abiertas, la que está parada se quedaría con un % viejo. Por eso se unen
+// las lecturas de todas: por ventana, gana la de reinicio más tardío (ventana
+// más nueva) y, en la misma ventana, el % más alto (dentro de una ventana el
+// uso solo sube). Dos ventanas distintas reinician con horas de diferencia;
+// lecturas con reinicios a menos de MISMA_VENTANA_MS son la misma ventana.
+const MISMA_VENTANA_MS = 10 * 60_000
+const reinicioDe = (r: SessionRateLimit) => (r.resetsAt ? Date.parse(r.resetsAt) : NaN)
+const masNueva = (r: SessionRateLimit, x: SessionRateLimit) => {
+  const tr = reinicioDe(r)
+  const tx = reinicioDe(x)
+  if (isNaN(tr) !== isNaN(tx)) return !isNaN(tr) // con hora de reinicio gana
+  if (!isNaN(tr) && Math.abs(tr - tx) >= MISMA_VENTANA_MS) return tr > tx
+  return r.percentUsed > x.percentUsed
+}
+export const esLimite = (x: unknown): x is SessionRateLimit =>
+  typeof x === 'object' &&
+  x !== null &&
+  typeof (x as SessionRateLimit).kind === 'string' &&
+  typeof (x as SessionRateLimit).percentUsed === 'number' &&
+  isFinite((x as SessionRateLimit).percentUsed)
+/** Une lecturas de límites: una por ventana (`kind`), la más nueva, en orden de `kind`. */
+export const uneLimites = (...listas: readonly (readonly SessionRateLimit[])[]): SessionRateLimit[] => {
+  const por = new Map<string, SessionRateLimit>()
+  for (const r of listas.flat()) {
+    if (!esLimite(r)) continue
+    const x = por.get(r.kind)
+    if (!x || masNueva(r, x)) por.set(r.kind, r)
+  }
+  return [...por.values()].sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0))
 }
 
 const segmentos = (v: Vista, ahora: number): Segmento[] => {
@@ -145,38 +180,40 @@ const segmentos = (v: Vista, ahora: number): Segmento[] => {
     }
   }
 
-  // 1. [Modelo esfuerzo]: solo la primera palabra del modelo, en negrita
+  // 1. [Modelo esfuerzo]: nombre y versión del modelo, en negrita, sin el
+  //    paréntesis final si lo trae («Opus 5.5 (1M context)» → «Opus 5.5»)
   run(() => {
-    const palabra = v.modelo?.trim().split(/\s+/)[0]
-    if (!palabra) return undefined
+    const nombre = v.modelo?.replace(/\s*\([^()]*\)\s*$/, '').trim().replace(/\s+/g, ' ')
+    if (!nombre) return undefined
     const esf = v.esfuerzo ? ` ${v.esfuerzo}` : ''
     return {
       id: 'modelo',
       nivel: 'normal',
-      plano: `[${palabra}${esf}]`,
+      plano: `[${nombre}${esf}]`,
       pintado:
-        `${fg(GRIS)}[${NEGRITA}${fg(FG_MODELO)}${palabra}${SIN_NEGRITA}` +
+        `${fg(GRIS)}[${NEGRITA}${fg(FG_MODELO)}${nombre}${SIN_NEGRITA}` +
         (esf ? ` ${fg(FG_ESFUERZO)}${v.esfuerzo}` : '') +
         `${fg(GRIS)}]${RESET}`,
       visible: true,
     }
   })
   const d = v.datos
-  if (!d) return s
+  const limites = v.limites ?? d?.rateLimits ?? []
 
   // 2. ctx: context_window.used_percentage
   run(() => {
-    const p = d.context.percent
+    const p = d?.context.percent
     return typeof p === 'number' && isFinite(p) ? conBarra('ctx', Math.round(p)) : undefined
   })
 
-  // 3-4. Ventanas de 5h y 7d, con la marca del tiempo transcurrido
-  run(() => ventana('5h', d.rateLimits.find(r => r.kind === 'five_hour'), ahora))
-  run(() => ventana('7d', d.rateLimits.find(r => r.kind === 'seven_day'), ahora))
+  // 3-4. Ventanas de 5h y 7d, con la marca del tiempo transcurrido (también
+  // antes de la primera respuesta de esta sesión, si otra ya las conoce)
+  run(() => ventana('5h', limites.find(r => r.kind === 'five_hour'), ahora))
+  run(() => ventana('7d', limites.find(r => r.kind === 'seven_day'), ahora))
 
   // 5. Coste de esta conversación (total menos la base), en gris
   run(() => {
-    if (!d.cost || typeof d.cost.usd !== 'number') return undefined
+    if (!d?.cost || typeof d.cost.usd !== 'number') return undefined
     const t = `$${Math.max(0, d.cost.usd - v.costeBase).toFixed(2)}`
     return { id: 'coste', nivel: 'normal', plano: t, pintado: fg(GRIS) + t + RESET, visible: true }
   })
@@ -242,8 +279,46 @@ let sid: string | undefined // session_id de la conversación que se muestra
 let datos: Datos | undefined // solo vale si datos.sid === sid
 let reg: Registro | undefined // registro de coste de `sid`
 let costePrevio: number | undefined // último total de la conversación anterior (solo para la nueva)
+let limites: SessionRateLimit[] = [] // los de esta sesión unidos con los del almacén
 
 const PREFIJO = 'coste:'
+// Límites de todas las sesiones en el almacén ($.store, común a todas): cada
+// una publica los suyos al recibirlos y relee los demás cada LEE_LIMITES_MS
+const CLAVE_LIMITES = 'limites'
+const LEE_LIMITES_MS = 15_000
+const lista = (v: unknown) => (Array.isArray(v) ? uneLimites(v) : [])
+const iguales = (a: SessionRateLimit[], b: SessionRateLimit[]) => JSON.stringify(a) === JSON.stringify(b)
+
+/** Une `propios` con lo del almacén y guarda el resultado si cambia. */
+async function publicaLimites($: EngineInterface, propios: readonly SessionRateLimit[]) {
+  const antes = limites
+  limites = uneLimites(limites, propios)
+  try {
+    for (let i = 0; i < 3; i++) {
+      // Escritura condicionada: si otra sesión escribe entretanto, se vuelve a unir
+      const leido = await $.store.get(CLAVE_LIMITES, { isVersioned: true })
+      const guardados = lista(leido.value)
+      limites = uneLimites(guardados, limites)
+      if (iguales(limites, guardados)) break
+      if ((await $.store.set(CLAVE_LIMITES, limites, { ifVersion: leido.version })).isSet) break
+    }
+  } catch {
+    /* almacén ocupado o sin almacén: la próxima lectura lo reintenta */
+  }
+  if (!iguales(limites, antes)) $.ui.invalidate('ui.render')
+}
+
+/** Trae los límites que otras sesiones han publicado. */
+async function leeLimites($: EngineInterface) {
+  try {
+    const unidos = uneLimites(limites, lista(await $.store.get(CLAVE_LIMITES)))
+    if (iguales(unidos, limites)) return
+    limites = unidos
+    $.ui.invalidate('ui.render')
+  } catch {
+    /* sin almacén: solo los de esta sesión */
+  }
+}
 const esRegistro = (x: unknown): x is Registro =>
   typeof x === 'object' && x !== null && typeof (x as Registro).base === 'number' && typeof (x as Registro).ultimo === 'number'
 
@@ -308,6 +383,7 @@ async function aplica($: EngineInterface, idLectura: string, u: Omit<Datos, 'sid
 
   datos = { sid: idLectura, ...u }
   $.ui.invalidate('ui.render')
+  if (u.rateLimits.length) await publicaLimites($, u.rateLimits)
 }
 
 async function leeUso($: EngineInterface) {
@@ -320,18 +396,23 @@ async function leeUso($: EngineInterface) {
 }
 
 export const register: Register = on => {
-  let reloj: { cancel: () => void } | undefined
+  let relojes: { cancel: () => void }[] = []
 
   on('session.start', async ($, e, next) => {
     const r = await next(e)
     $.ui.status(undefined) // limpia la línea de versiones anteriores del mod
+    await leeLimites($) // los que ya conocen otras sesiones
     await leeUso($) // arranque o recarga: recupera el registro de esta conversación
     $.ui.invalidate('ui.render')
 
-    // Caché y reinicios dependen de la hora: redibuja una vez por minuto
+    // Caché y reinicios dependen de la hora: redibuja una vez por minuto. Y
+    // relee los límites que publiquen las otras sesiones abiertas.
     try {
-      reloj?.cancel()
-      reloj = $.clock.every(60_000, () => $.ui.invalidate('ui.render'))
+      for (const x of relojes) x.cancel()
+      relojes = [
+        $.clock.every(60_000, () => $.ui.invalidate('ui.render')),
+        $.clock.every(LEE_LIMITES_MS, () => leeLimites($)),
+      ]
     } catch {
       /* sin reloj: se redibuja con cada medida */
     }
@@ -360,7 +441,7 @@ export const register: Register = on => {
     try {
       const { modelo, esfuerzo } = delJson(e.props.text) // del JSON, en cada dibujado
       const d = datos && datos.sid === sid ? datos : undefined
-      const vista: Vista = { modelo, esfuerzo, datos: d, costeBase: reg?.base ?? 0 }
+      const vista: Vista = { modelo, esfuerzo, datos: d, limites: uneLimites(limites, d?.rateLimits ?? []), costeBase: reg?.base ?? 0 }
       texto = lineaDe(vista, e.props.columns || 100, Date.now()) // ancho real de la línea; 100 si no lo hay
     } catch {
       texto = undefined

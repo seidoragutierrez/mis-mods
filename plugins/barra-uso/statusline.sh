@@ -27,10 +27,11 @@ m=null; [[ -n $modelo ]] && m="\"$modelo\""
 e=null; [[ -n $esfuerzo ]] && e="\"$esfuerzo\""
 salida="$E]7701;barra-uso;{\"m\":$m,\"e\":$e}$E\\"
 
-# Línea de reserva: [Modelo esfuerzo] (primera palabra del modelo, en negrita)
+# Línea de reserva: [Modelo esfuerzo] (nombre y versión, sin el paréntesis
+# final si lo trae, en negrita)
 if [[ -n $modelo ]]; then
   gris="$E[38;2;107;114;128m"
-  salida+="$gris[$E[1m$E[38;2;216;220;240m${modelo%% *}$E[22m"
+  salida+="$gris[$E[1m$E[38;2;216;220;240m${modelo%% (*}$E[22m"
   [[ -n $esfuerzo ]] && salida+=" $E[38;2;169;174;223m$esfuerzo"
   salida+="$gris]$E[0m"
 fi
