@@ -1,0 +1,48 @@
+# Comprueba el marketplace en cada push: si algo falla, GitHub lo marca en rojo
+# antes de que la versión llegue a los PC.
+name: Comprobar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Validar el marketplace y el mod
+        run: |
+          claude --version
+          claude plugin validate .
+          claude plugin validate plugins/barra-uso
+
+      - name: Tests del mod
+        run: claude plugin test plugins/barra-uso
+
+      - name: statusline.sh da el modelo y el esfuerzo
+        run: |
+          bash -n plugins/barra-uso/statusline.sh
+          salida=$(echo '{"model":{"id":"claude-opus-5-5","display_name":"Opus 5.5"},"effort":{"level":"high"}}' | bash plugins/barra-uso/statusline.sh)
+          if [[ $salida != *'{"m":"Opus 5.5","e":"high"}'* ]]; then
+            echo "statusline.sh no devuelve el modelo y el esfuerzo: $salida"
+            exit 1
+          fi
+
+      - name: Sintaxis de los instaladores
+        shell: pwsh
+        run: |
+          $mal = $false
+          foreach ($f in Get-ChildItem *.ps1) {
+            $e = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e) | Out-Null
+            if ($e) { Write-Host "$($f.Name):"; $e | ForEach-Object { Write-Host "  $_" }; $mal = $true }
+          }
+          if ($mal) { exit 1 }

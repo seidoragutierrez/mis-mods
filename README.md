@@ -1,5 +1,7 @@
 # mis-mods
 
+[![Comprobar](https://github.com/seidoragutierrez/mis-mods/actions/workflows/comprobar.yml/badge.svg)](https://github.com/seidoragutierrez/mis-mods/actions/workflows/comprobar.yml)
+
 Marketplace propio de mods para Claude Code.
 
 | Mod | Qué hace |
@@ -43,6 +45,18 @@ y en `~/.claude/settings.json`:
 
 `statusline.sh` solo necesita bash (en Windows, Git Bash, que ya usa Claude Code).
 
+## Desinstalar
+
+En PowerShell:
+
+```
+irm https://raw.githubusercontent.com/seidoragutierrez/mis-mods/main/desinstalar.ps1 | iex
+```
+
+Quita el mod y el marketplace y devuelve la status line que tenías antes de
+instalarlo (o la quita, si no había ninguna). Si la cambiaste después, no la
+toca. Guarda antes una copia de `settings.json`.
+
 ## Actualizar
 
 Claude Code actualiza los marketplaces por su cuenta. Para forzarlo:
@@ -61,4 +75,5 @@ y `/reload-plugins`.
    único sitio donde está).
 3. Comprueba: `claude plugin validate .`, `claude plugin validate plugins/barra-uso`
    y `claude plugin test plugins/barra-uso`.
-4. Haz commit y push.
+4. Haz commit y push. GitHub repite esas comprobaciones en cada push
+   (`.github/workflows/comprobar.yml`) y marca en rojo si algo falla.
