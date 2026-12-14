@@ -50,12 +50,15 @@ try { $actual = $texto | ConvertFrom-Json } catch { Fallo "$settings no es un JS
 if (-not (EsDelMod $actual.statusLine.command)) {
   Bien 'no es la del mod: no la toco'
 } else {
-  # La que había antes de instalar, de la copia más reciente que guardó el instalador
+  # La que había antes de instalar: en las copias que guarda el instalador, de
+  # la más reciente a la más antigua, la primera que no sea la del mod (al
+  # reinstalar, la copia ya lleva la del mod). Sin statusLine = no había.
   $previa = $null
   $copias = Get-ChildItem -Path $claude -Filter 'settings.json.antes-mis-mods-*' -ErrorAction SilentlyContinue | Sort-Object Name -Descending
   foreach ($c in $copias) {
     try { $sl = (Get-Content -Raw -Encoding UTF8 $c.FullName | ConvertFrom-Json).statusLine } catch { continue }
-    if ($sl -and -not (EsDelMod $sl.command)) { $previa = $sl }
+    if ($sl -and (EsDelMod $sl.command)) { continue }
+    $previa = $sl
     break
   }
 

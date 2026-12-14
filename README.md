@@ -59,7 +59,11 @@ toca. Guarda antes una copia de `settings.json`.
 
 ## Actualizar
 
-Claude Code actualiza los marketplaces por su cuenta. Para forzarlo:
+Claude Code no actualiza solo los marketplaces de terceros salvo que se le
+pida. El instalador lo pide (`"autoUpdate": true` en la declaración de
+`mis-mods` dentro de `extraKnownMarketplaces`, en `~/.claude/settings.json`),
+así que la versión nueva llega al abrir Claude Code. Las sesiones con
+`claude -p` no actualizan. Para forzarlo:
 
 ```
 claude plugin marketplace update mis-mods

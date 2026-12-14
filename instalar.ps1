@@ -69,8 +69,8 @@ claude plugin install barra-uso@mis-mods --scope user | Out-Host
 if ($LASTEXITCODE -ne 0) { Fallo 'No se pudo instalar el mod.' }
 claude plugin update barra-uso@mis-mods | Out-Null
 
-# ── 4. Status line en settings.json ────────────────────────────
-Paso 'Status line en settings.json'
+# ── 4. Status line y actualización automática en settings.json ─
+Paso 'Status line y actualización automática en settings.json'
 # statusline.sh, en la copia del marketplace que guarda Claude Code (se
 # actualiza con el marketplace y no cambia de ruta entre versiones)
 $conocidos = Join-Path $claude 'plugins\known_marketplaces.json'
@@ -86,8 +86,13 @@ $texto = if (Test-Path $settings) { Get-Content -Raw -Encoding UTF8 $settings } 
 if (-not $texto -or -not $texto.Trim()) { $texto = '{}' }
 try { $actual = $texto | ConvertFrom-Json } catch { Fallo "$settings no es un JSON válido; no lo toco. Corrígelo y vuelve a ejecutar esto." }
 
-if ($actual.statusLine -and $actual.statusLine.command -eq $comando) {
-  Bien 'ya estaba puesta'
+# Claude Code no actualiza solo los marketplaces de terceros: hay que pedirlo
+# con autoUpdate en su declaración (extraKnownMarketplaces, la que escribe
+# «claude plugin marketplace add»)
+$yaLinea = $actual.statusLine -and $actual.statusLine.command -eq $comando
+$yaAuto = $actual.extraKnownMarketplaces.'mis-mods'.autoUpdate -eq $true
+if ($yaLinea -and $yaAuto) {
+  Bien 'ya estaban puestas'
 } else {
   if (Test-Path $settings) {
     $copia = "$settings.antes-mis-mods-$(Get-Date -Format yyyyMMdd-HHmmss)"
@@ -98,15 +103,19 @@ if ($actual.statusLine -and $actual.statusLine.command -eq $comando) {
     # jq conserva el orden y el formato del resto del archivo. Sin comillas
     # dobles en los argumentos: Windows PowerShell 5.1 las quita al pasarlos.
     $env:MIS_MODS_COMANDO = $comando
-    $nuevo = $texto | & $jq --arg t command '.statusLine = {type: $t, command: env.MIS_MODS_COMANDO, padding: 0}'
+    $nuevo = $texto | & $jq --arg t command --arg m mis-mods '.statusLine = {type: $t, command: env.MIS_MODS_COMANDO, padding: 0} | .extraKnownMarketplaces[$m].autoUpdate = true'
     if ($LASTEXITCODE -ne 0) { Fallo 'jq no pudo modificar settings.json.' }
     $nuevo = ($nuevo -join "`n") + "`n"
   } else {
     $actual | Add-Member -NotePropertyName statusLine -NotePropertyValue ([ordered]@{ type = 'command'; command = $comando; padding = 0 }) -Force
+    $decl = $actual.extraKnownMarketplaces.'mis-mods'
+    if (-not $decl) { Fallo 'settings.json no declara el marketplace mis-mods.' }
+    $decl | Add-Member -NotePropertyName autoUpdate -NotePropertyValue $true -Force
     $nuevo = ($actual | ConvertTo-Json -Depth 100) + "`n"
   }
   [IO.File]::WriteAllText($settings, $nuevo, (New-Object Text.UTF8Encoding $false))
   Bien "statusLine → $comando"
+  Bien 'mis-mods se actualizará solo al abrir Claude Code'
 }
 
 Write-Host "`nListo. Reinicia Claude Code (o escribe /reload-plugins) para ver la status line." -ForegroundColor Green
